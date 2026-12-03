@@ -1451,6 +1451,13 @@ function showBuyModal() {
   if (remain) remain.textContent = '무료 사용 ' + TRIAL_MAX + '/' + TRIAL_MAX + '회 완료';
   if (modal) { modal.style.display = 'flex'; }
 }
+// 카카오페이 송금 링크는 휴대폰에서만 열림 (PC는 404) → PC에선 QR을 보여줘 휴대폰으로 찍게 함
+function kakaoPayClick() {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return true;
+  var qr = document.getElementById('kakaoPayQR');
+  qr.style.display = qr.style.display === 'block' ? 'none' : 'block';
+  return false;
+}
 function copyAccount(btn) {
   var txt = '농협 010-5469-0568-09';
   var done = function(){ btn.textContent = '복사됨'; setTimeout(function(){ btn.textContent = '복사'; }, 1500); };
@@ -1490,10 +1497,11 @@ if (document.fonts) document.fonts.ready.then(syncCommon);
         <span style="color:#606060;font-size:11px">* 입금자명에 연락처 기재</span>
       </div>
     </div>
-    <a href="https://qr.kakaopay.com/281006011000033944821338" target="_blank" rel="noopener" style="display:block;width:100%;height:48px;line-height:48px;background:#FEE500;color:#1a1a1a;border-radius:10px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px">
+    <img id="kakaoPayQR" src="/qr-kakaopay.png" alt="카카오페이 송금 QR" style="display:none;width:180px;margin:0 auto 8px;border-radius:10px">
+    <a href="https://qr.kakaopay.com/281006011000033944821338" target="_blank" rel="noopener" onclick="return kakaoPayClick()" style="display:block;width:100%;height:48px;line-height:48px;background:#FEE500;color:#1a1a1a;border-radius:10px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px">
       💛 카카오페이로 바로 송금
     </a>
-    <div style="font-size:10px;color:#606060;margin-bottom:16px">송금 화면이 열리면 50,000원을 입력해 보내주세요</div>
+    <div style="font-size:10px;color:#606060;margin-bottom:16px">50,000원을 입력해 보내주세요 · PC에서는 QR을 휴대폰 카메라로 찍으세요</div>
     <div style="margin-bottom:16px">
       <div style="font-size:12px;color:#a0a0a0;margin-bottom:6px;text-align:left">💬 입금 후 카카오톡으로 연락주세요</div>
       <div style="font-size:10px;color:#606060;text-align:left">버튼을 누르면 카카오톡 1:1 채팅방으로 바로 연결돼요</div>

@@ -1,5 +1,5 @@
 // SignCheonha Lite Service Worker
-var CACHE = 'scl-v43';
+var CACHE = 'scl-v44';
 var ASSETS = [
   '/',
   '/index.html',
