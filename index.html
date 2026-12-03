@@ -157,9 +157,6 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
 .bg-wrap { width:100%; position:relative; overflow:hidden; border-radius:6px; margin-bottom:6px; }
 .bg-scene { width:100%; aspect-ratio:16/7; position:relative; overflow:hidden; }
 .bg-building { width:100%; height:100%; position:relative; }
-.bg-preset-row { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
-.bg-preset-btn { flex:1; min-width:80px; height:36px; border:1.5px solid var(--border2); border-radius:6px; font-size:11px; color:var(--text2); cursor:pointer; display:flex;align-items:center;justify-content:center; background:#1a1a1a; transition:all 0.15s; }
-.bg-preset-btn.on { border-color:var(--blue-mid); background:var(--blue-light); color:#0C447C; font-weight:600; }
 
 /* 견적서 품목 추가 */
 .quote-add-row { display:flex; gap:4px; margin-top:6px; align-items:center; }
@@ -237,22 +234,27 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
   </div>
   </div><!-- /sticky-top -->
   <div class="preview-extra" style="background:#000">
-    <!-- 배경 선택 -->
+    <!-- 크기 조정 (프레임 / 채널문자, mm) -->
     <div style="padding:6px 12px 4px;background:#000">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text2)">
-        <input type="checkbox" id="showBgPicker" onchange="toggleBgPicker()" style="width:16px;height:16px;accent-color:var(--blue-mid)">
-        배경 재질 미리보기 (설치될 벽면 느낌 확인용)
-      </label>
-    </div>
-    <div id="bgPickerSection" style="display:none;padding:4px 12px 10px;background:#000">
-      <div class="bg-preset-row">
-        <div class="bg-preset-btn on" onclick="setBg(this,'none')">🌑 없음</div>
-        <div class="bg-preset-btn" onclick="setBg(this,'marble')">🪨 대리석</div>
-        <div class="bg-preset-btn" onclick="setBg(this,'cement')">🧱 시멘트</div>
-        <div class="bg-preset-btn" onclick="setBg(this,'tile')">⬜ 타일</div>
-        <div class="bg-preset-btn" onclick="setBg(this,'white')">🏢 흰벽</div>
-        <div class="bg-preset-btn" onclick="setBg(this,'brick')">🧱 적벽돌</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <div class="size-input-wrap">
+          <label>프레임 가로</label>
+          <input class="fi" id="frameW" type="number" min="100" step="100" value="3500" oninput="clearSizePreset()" style="height:34px;padding:0 8px;font-size:14px">
+        </div>
+        <div class="size-input-wrap">
+          <label>프레임 세로</label>
+          <input class="fi" id="frameH" type="number" min="50" step="50" value="200" oninput="clearSizePreset()" style="height:34px;padding:0 8px;font-size:14px">
+        </div>
+        <div class="size-input-wrap">
+          <label>채널 1자 가로</label>
+          <input class="fi" id="sizeW" type="number" min="50" step="10" value="500" oninput="clearSizePreset()" style="height:34px;padding:0 8px;font-size:14px">
+        </div>
+        <div class="size-input-wrap">
+          <label>채널 1자 세로</label>
+          <input class="fi" id="sizeH" type="number" min="50" step="10" value="400" oninput="clearSizePreset()" style="height:34px;padding:0 8px;font-size:14px">
+        </div>
       </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px;text-align:right">단위 mm · 채널/프레임 비율 <span id="frameWRatio" style="color:var(--blue-mid);font-weight:700">57%</span></div>
     </div>
     <div class="preview-hint" id="cHint" style="background:#000;padding-bottom:8px">업체명과 부제목을 입력하세요</div>
   </div>
@@ -309,6 +311,20 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
           <div class="font-btn" style="font-family:'East Sea Dokdo',sans-serif" onclick="setFont(this,'East Sea Dokdo')">동해독도</div>
           <div class="font-btn" style="font-family:'Nanum Pen Script',sans-serif" onclick="setFont(this,'Nanum Pen Script')">나눔펜</div>
           <div class="font-btn" style="font-family:'Nanum Brush Script',sans-serif" onclick="setFont(this,'Nanum Brush Script')">나눔브러시</div>
+        </div>
+
+        <!-- 자간 (글자 사이 추가 간격, mm) -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:6px">
+          <span class="fl" style="margin:0">자간</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span id="letterSpacingVal" style="font-size:12px;color:var(--blue-mid);font-weight:600">0mm</span>
+            <span onclick="setLetterSpacing(0)" style="font-size:11px;color:var(--text3);cursor:pointer;border:1px solid var(--border2);border-radius:4px;padding:1px 6px">초기화</span>
+          </span>
+        </div>
+        <input type="range" id="letterSpacing" min="-100" max="300" step="10" value="0" style="width:100%;accent-color:var(--blue-mid)" oninput="setLetterSpacing(this.value)">
+        <div style="display:flex;justify-content:space-between;margin-top:2px">
+          <span style="font-size:10px;color:var(--text3)">좁게</span>
+          <span style="font-size:10px;color:var(--text3)">넓게</span>
         </div>
 
       </div>
@@ -452,32 +468,8 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
     <div class="step-panel" id="panel3">
       <div class="form-body">
 
-        <!-- 크기 프리셋 -->
-        <div class="fl">간판 크기</div>
-        <div class="size-preset-row" id="sizePresets" style="grid-template-columns:repeat(5,1fr)">
-          <div class="size-preset-btn on" onclick="setSizePreset(this,1500,250,200)">
-            <span class="sz-label">미니</span>
-            <span class="sz-sub">1500×250</span>
-          </div>
-          <div class="size-preset-btn" onclick="setSizePreset(this,2000,300,200)">
-            <span class="sz-label">소형</span>
-            <span class="sz-sub">2000×300</span>
-          </div>
-          <div class="size-preset-btn" onclick="setSizePreset(this,3000,400,200)">
-            <span class="sz-label">중형</span>
-            <span class="sz-sub">3000×400</span>
-          </div>
-          <div class="size-preset-btn" onclick="setSizePreset(this,4000,500,200)">
-            <span class="sz-label">대형</span>
-            <span class="sz-sub">4000×500</span>
-          </div>
-          <div class="size-preset-btn" onclick="setSizePreset(this,5000,600,300)">
-            <span class="sz-label">특대</span>
-            <span class="sz-sub">5000×600</span>
-          </div>
-        </div>
         <!-- 미리보기 크기 슬라이더 -->
-        <div style="margin-top:12px">
+        <div style="margin-top:4px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <span style="font-size:12px;color:var(--text2)">미리보기 크기 조절</span>
             <span id="previewSizeVal" style="font-size:12px;color:var(--blue-mid);font-weight:600">100%</span>
@@ -490,42 +482,6 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
             <span style="font-size:10px;color:var(--text3)">크게</span>
           </div>
         </div>
-        <!-- 직접 입력 -->
-        <div class="size-custom-row" style="margin-top:10px">
-          <div class="size-input-wrap">
-            <label>채널 가로 (mm) <span style="font-size:10px;color:var(--text3)">글자 면적</span></label>
-            <input class="fi" id="sizeW" type="number" value="2000" placeholder="2000" oninput="clearSizePreset()">
-          </div>
-          <div class="size-input-wrap">
-            <label>세로/채널높이 (mm)</label>
-            <input class="fi" id="sizeH" type="number" value="300" placeholder="300" oninput="clearSizePreset()">
-          </div>
-        </div>
-        <div class="size-input-wrap" style="margin-top:8px">
-          <label>프레임 세로 (mm)</label>
-          <input type="hidden" id="frameH" value="200">
-          <div style="display:flex;gap:8px;margin-top:4px">
-            <div id="fh200" class="size-preset-btn on" style="flex:1;height:44px" onclick="setFrameH(200)">
-              <span class="sz-label">200mm</span>
-              <span class="sz-sub">일반형</span>
-            </div>
-            <div id="fh300" class="size-preset-btn" style="flex:1;height:44px" onclick="setFrameH(300)">
-              <span class="sz-label">300mm</span>
-              <span class="sz-sub">대형</span>
-            </div>
-          </div>
-        <div class="size-custom-row" style="margin-top:8px">
-          <div class="size-input-wrap">
-            <label>프레임 가로 (mm) <span style="font-size:10px;color:var(--text3)">전체 폭</span></label>
-            <input class="fi" id="frameW" type="number" value="3500" placeholder="채널보다 크거나 같음" oninput="clearSizePreset()">
-          </div>
-          <div class="size-input-wrap">
-            <label style="color:var(--text3);font-size:10px">채널/프레임 비율</label>
-            <div id="frameWRatio" style="height:42px;display:flex;align-items:center;font-size:18px;font-weight:700;color:var(--blue-mid)">100%</div>
-          </div>
-        </div>
-        </div>
-
         <!-- 수량 -->
         <div class="fl" style="margin-top:18px">수량</div>
         <div class="qty-wrap">
@@ -564,6 +520,7 @@ html, body { height: 100%; background: var(--bg); font-family: -apple-system, 'A
           </div>
         </div>
         <button class="btn-action btn-png" onclick="savePNG()">📷 PNG 시안 저장</button>
+        <button class="btn-action btn-png" style="background:#0E9F6E" onclick="saveSVG(this)">📐 SVG 작업파일 저장 (mm 실측)</button>
         <button class="btn-action btn-print" onclick="printQuote()">🖨 견적서 출력</button>
       </div>
     </div>
@@ -596,8 +553,9 @@ var state = {
   frameBg: '#d0d0d0',
   frameBorder: '#aaa',
   subTextColor: '#333',
-  sizeW: 2000,
-  sizeH: 300,
+  sizeW: 500,   // 채널 1자 가로
+  sizeH: 400,   // 채널 1자 세로
+  letterSpacing: 0, // 자간: 글자 사이 추가 간격 (mm)
   frameH: 200,
   frameW: 3500,
   material: 'AL채널',
@@ -680,10 +638,20 @@ function setFont(el, font) {
   });
   state.fontFamily = font;
   syncCommon();
+  // 웹폰트가 늦게 받아지면 글자 실측이 틀어지므로 로드 후 다시 계산
+  if (document.fonts) document.fonts.load('900 40px "' + font + '"').then(syncCommon);
 }
 function toggleFontGrid() {
   var checked = document.getElementById('showAllFonts').checked;
   document.getElementById('fontPicker').style.display = checked ? 'grid' : 'none';
+}
+
+// ===== 자간 =====
+function setLetterSpacing(v) {
+  state.letterSpacing = parseInt(v) || 0;
+  document.getElementById('letterSpacing').value = state.letterSpacing;
+  document.getElementById('letterSpacingVal').textContent = state.letterSpacing + 'mm';
+  syncCommon();
 }
 
 // ===== 위치 조절 =====
@@ -731,6 +699,19 @@ function measureNamePx(text, fontSizePx, fontFamily) {
   w += Math.max(0, text.length - 1) * 2; // CSS letter-spacing: 2px
   return w;
 }
+// 글자 1자 기준 최대 잉크 폭/높이 (100px 기준) — 미리보기 실측 축척용
+function measureInk(text, fontFamily) {
+  var ctx = measureNamePx._ctx || (measureNamePx._ctx = document.createElement('canvas').getContext('2d'));
+  ctx.font = '900 100px "' + fontFamily + '", sans-serif';
+  var maxW = 0, maxH = 0;
+  (text || '가').split('').forEach(function(ch){
+    if (!ch.trim()) return;
+    var m = ctx.measureText(ch);
+    maxW = Math.max(maxW, (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width));
+    maxH = Math.max(maxH, (m.actualBoundingBoxAscent || 80) + (m.actualBoundingBoxDescent || 0));
+  });
+  return { maxW: maxW || 90, maxH: maxH || 90 };
+}
 function syncCommon() {
   var cMain  = document.getElementById('cMain');
   var cSub   = document.getElementById('cSub');
@@ -757,8 +738,12 @@ function syncCommon() {
   // (예: 채널500mm/프레임300mm → 상하 각 100mm씩 남음)이 화면에도 정확히 재현됨.
   // (이전의 "고정 120px 예산을 나눠 담는" 방식은 채널/프레임을 서로 다른 배율로
   //  찌그러뜨려서 실제 비율과 달라지는 문제가 있었음 — 폐기)
-  var chPx = Math.round(Math.max(30, Math.min(120, 80 * H / 400)));
-  var fPx  = Math.max(8, Math.round(chPx * FH / H));
+  // ── 실측 축척: 프레임 가로(FW mm)가 미리보기 폭을 꽉 채우도록 1mm당 px 결정 ──
+  // 프레임·채널·자간 모두 같은 축척이라, 자간을 바꿔도 프레임과 글자 크기는 변하지 않음.
+  var boxW = (container && container.clientWidth) || (screenW - 48);
+  var pxPerMm = boxW / FW;
+  var chPx = H * pxPerMm;
+  var fPx  = Math.max(2, FH * pxPerMm);
 
   // ── 가로: 전화번호 800mm 제외한 텍스트 비율 (프레임 안 문구 폭 비율 표시용) ──
   if (cFrame) cFrame.style.width = '100%';
@@ -770,7 +755,9 @@ function syncCommon() {
 
   // 비율 표시
   var ratioEl = document.getElementById('frameWRatio');
-  if (ratioEl) ratioEl.textContent = Math.round(W / FW * 100) + '%';
+  // 전체 글자 폭 = 1자 가로 × 글자수 + 자간 × (글자수-1)
+  var nChars = Math.max(1, (state.bizName || '').replace(/\|/g, '').length);
+  if (ratioEl) ratioEl.textContent = Math.round((W * nChars + (state.letterSpacing || 0) * (nChars - 1)) / FW * 100) + '%';
 
   // 업체명 텍스트 — | 구분자로 분할
   var cMain1 = document.getElementById('cMain1');
@@ -785,30 +772,12 @@ function syncCommon() {
     cMain2.textContent = '';
   }
 
-  // ── 폰트 크기 ──
-  // 텍스트 높이가 채널 실측 비율(chPx)과 최대한 일치해야, 프레임 위에 겹쳤을 때
-  // 상하 여백이 실제 mm 비율(예: 채널500mm/프레임300mm→상하 100mm씩)대로 보임.
-  // → 0.75 배율이나 화면폭 기반의 과한 축소 없이, chPx를 거의 그대로 사용.
-  var nameLen = Math.max(1, rawName.replace(/\|/g, '').length);
-  var usablePx = Math.max(60, screenW - 56); // 좌우 여백 대략 28px씩 제외 (가로 넘침 방지용)
-  // 부제목(전화번호 등)이 있으면, 업체명이 가운데 정렬이라 오른쪽으로도 넓어지므로
-  // 부제목 자리를 좌우 대칭으로 두 배 비워둬야 실제로 겹치지 않음
-  if (subText.length > 0) {
-    var subPxWidth = measureNamePx(subText, 11, state.fontFamily) + 20; // 부제목 폭 + 여백
-    usablePx = Math.max(60, usablePx - subPxWidth * 2);
-  }
+  // ── 폰트 크기: 가장 큰 글자 1자의 잉크 영역이 W×H mm가 되도록 (SVG 저장과 같은 기준) ──
   var cleanName = rawName.replace(/\|/g, '');
-  var refSize = 100;
-  var measuredAtRef = measureNamePx(cleanName, refSize, state.fontFamily);
-  var fsFromWidth = measuredAtRef > 0 ? (usablePx * refSize / measuredAtRef) : chPx;
-  var fs = Math.round(Math.max(10, Math.min(chPx, fsFromWidth)));
-  // 가로 폭 제한 때문에 fs가 chPx보다 작아졌다면, 프레임(fPx)도 같은 비율로 축소해야
-  // 실제 mm 비율(상하 여백)이 그대로 유지됨 — 텍스트만 줄고 프레임은 그대로면 비율이 깨짐.
-  if (fs < chPx) {
-    var shrinkScale = fs / chPx;
-    fPx = Math.max(6, fPx * shrinkScale);
-    chPx = fs;
-  }
+  var ink = measureInk(cleanName, state.fontFamily);
+  var fs = Math.max(4, chPx * 100 / ink.maxH);
+  var scaleX = (W * pxPerMm) / (ink.maxW * fs / 100);
+  var lsMm = state.letterSpacing || 0;
 
   cSub.textContent  = state.bizSub;
   cFrame.style.background  = state.frameBg;
@@ -816,7 +785,7 @@ function syncCommon() {
   cSub.style.color      = state.subTextColor;
   cSub.style.textShadow = 'none';
   cMain.style.left      = '50%';
-  cMain.style.transform = 'translate(calc(-50% + ' + (state.mainPos || 0) + 'px), calc(-50% + ' + (state.mainPosY || 0) + 'px))';
+  cMain.style.transform = 'translate(calc(-50% + ' + (state.mainPos || 0) + 'px), calc(-50% + ' + (state.mainPosY || 0) + 'px)) scaleX(' + scaleX.toFixed(4) + ')';
   cSub.style.right      = (8 - state.subPos) + 'px';
   cSub.style.transform  = 'translateY(-50%)';
 
@@ -825,6 +794,7 @@ function syncCommon() {
   //  기본값(2000x300mm)이 이미 있어서 처음부터 실측을 써도 문제없고,
   //  단계를 왔다갔다 해도 항상 같은 걸 보게 되어 훨씬 일관됨)
   cMain.style.fontSize = fs + 'px';
+  cMain.style.letterSpacing = (lsMm * pxPerMm / scaleX) + 'px'; // scaleX로 늘어나는 만큼 미리 나눠둠
   if (cFrame) cFrame.style.height = fPx + 'px'; // 가로폭 보정이 반영된 최종 fPx 사용
   // 텍스트(채널)가 프레임 위에 겹쳐서 중앙 정렬되는 구조이므로,
   // 필요한 전체 세로 공간은 "둘 중 더 큰 쪽"(보통 채널 chPx)이 기준.
@@ -1001,36 +971,14 @@ function setPreviewScale(val) {
   var pct = parseInt(val);
   document.getElementById('previewSizeVal').textContent = pct + '%';
   var scale = pct / 100;
-  var scene = document.getElementById('bgScene');
-  if (scene) {
-    scene.style.transform = 'scale(' + scale + ')';
-    scene.style.transformOrigin = 'top center';
-    scene.style.marginBottom = Math.round((scale - 1) * scene.offsetHeight) + 'px';
+  // 창(bgScene)은 고정, 안의 간판만 확대/축소
+  var sign = document.getElementById('commonContainer');
+  if (sign) {
+    sign.style.transform = 'scale(' + scale + ')';
+    sign.style.transformOrigin = 'center center';
   }
 }
-function setSizePreset(el, w, h, fh) {
-  document.querySelectorAll('#sizePresets .size-preset-btn').forEach(function(b){ b.classList.remove('on'); });
-  el.classList.add('on');
-  // 채널 가로 = 입력값, 프레임 가로 = 채널의 1.75배 (앞쪽 여백 + 전화번호 자리 확보, 2000→3500 비율 기준)
-  var fw = Math.round(w * 1.75);
-  document.getElementById('sizeW').value = w;
-  document.getElementById('sizeH').value = h;
-  document.getElementById('frameH').value = fh;
-  document.getElementById('fh200').classList.toggle('on', fh === 200);
-  document.getElementById('fh300').classList.toggle('on', fh === 300);
-  document.getElementById('frameW').value = fw;
-  state.sizeW = w; state.sizeH = h; state.frameH = fh; state.frameW = fw;
-  syncCommon();
-}
-function setFrameH(val) {
-  document.getElementById('frameH').value = val;
-  state.frameH = val;
-  document.getElementById('fh200').classList.toggle('on', val === 200);
-  document.getElementById('fh300').classList.toggle('on', val === 300);
-  syncCommon();
-}
 function clearSizePreset() {
-  document.querySelectorAll('#sizePresets .size-preset-btn').forEach(function(b){ b.classList.remove('on'); });
   state.sizeW  = parseInt(document.getElementById('sizeW').value)  || state.sizeW;
   state.sizeH  = parseInt(document.getElementById('sizeH').value)  || state.sizeH;
   state.frameH = parseInt(document.getElementById('frameH').value) || state.frameH;
@@ -1081,7 +1029,7 @@ function renderQuote() {
 
   var p = calcPrice();
   document.getElementById('q-name').textContent     = displayName(state.bizName);
-  document.getElementById('q-size').textContent     = state.sizeW + '×' + state.sizeH + 'mm';
+  document.getElementById('q-size').textContent     = state.sizeW + '×' + state.sizeH + 'mm (1자)';
   document.getElementById('q-frame').textContent    = (state.frameW||state.sizeW) + '×' + state.frameH + 'mm';
   document.getElementById('q-material').textContent = state.material;
   document.getElementById('q-light').textContent    = state.lightMode + ' ' + state.intensity + '%';
@@ -1138,128 +1086,6 @@ function printQuote() {
   win.print();
 }
 
-
-// ============================================================
-// 배경 프리셋 SVG 건물
-// ============================================================
-var currentBg = 'none';
-
-var BG_PRESETS = {
-  none: { wall:'transparent', ground:'#0d0d0d', desc:'없음' },
-  marble: {
-    wall:'#2a2520', wallPattern:'marble', ground:'#1a1510', desc:'대리석'
-  },
-  cement: {
-    wall:'#2a2e2e', wallPattern:'cement', ground:'#1a1e1e', desc:'시멘트벽'
-  },
-  tile: {
-    wall:'#1a2a38', wallPattern:'tile', ground:'#101820', desc:'타일벽'
-  },
-  white: {
-    wall:'#2a2a28', wallPattern:'plain', ground:'#181818', desc:'흰벽'
-  },
-  brick: {
-    wall:'#3a1810', wallPattern:'brick', ground:'#200e08', desc:'적벽돌'
-  }
-};
-
-function toggleBgPicker() {
-  var checked = document.getElementById('showBgPicker').checked;
-  document.getElementById('bgPickerSection').style.display = checked ? 'block' : 'none';
-}
-function setBg(el, key) {
-  document.querySelectorAll('.bg-preset-btn').forEach(function(b){ b.classList.remove('on'); });
-  el.classList.add('on');
-  currentBg = key;
-  renderBgSvg(key);
-}
-
-function renderBgSvg(key) {
-  var svg = document.getElementById('bgSvg');
-  if (!svg) return;
-  if (key === 'none') {
-    svg.style.display = 'none';
-    document.getElementById('bgScene').style.background = '#0d0d0d';
-    return;
-  }
-  svg.style.display = 'block';
-  var p = BG_PRESETS[key];
-  var W = 480, H = 160;
-
-  // 벽 패턴 정의
-  var defs = '';
-  var wallFill = p.wall;
-
-  if (p.wallPattern === 'brick') {
-    defs = '<defs><pattern id="brickPat" x="0" y="0" width="40" height="20" patternUnits="userSpaceOnUse">' +
-      '<rect width="40" height="20" fill="#3a1810"/>' +
-      '<rect x="0" y="0" width="38" height="9" fill="#4a2015" rx="0.5"/>' +
-      '<rect x="20" y="10" width="38" height="9" fill="#4a2015" rx="0.5"/>' +
-      '<rect x="-2" y="10" width="20" height="9" fill="#4a2015" rx="0.5"/>' +
-      '<line x1="0" y1="0" x2="40" y2="0" stroke="#200c06" stroke-width="0.8"/>' +
-      '<line x1="0" y1="10" x2="40" y2="10" stroke="#200c06" stroke-width="0.8"/>' +
-      '<line x1="0" y1="20" x2="40" y2="20" stroke="#200c06" stroke-width="0.8"/>' +
-      '</pattern></defs>';
-    wallFill = 'url(#brickPat)';
-  } else if (p.wallPattern === 'tile') {
-    defs = '<defs><pattern id="tilePat" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">' +
-      '<rect width="30" height="30" fill="#1a2a38"/>' +
-      '<rect x="1" y="1" width="28" height="28" fill="#1e3040" rx="1"/>' +
-      '<line x1="0" y1="0" x2="30" y2="0" stroke="#0a1520" stroke-width="1"/>' +
-      '<line x1="0" y1="0" x2="0" y2="30" stroke="#0a1520" stroke-width="1"/>' +
-      '</pattern></defs>';
-    wallFill = 'url(#tilePat)';
-  } else if (p.wallPattern === 'cement') {
-    defs = '<defs><pattern id="cementPat" x="0" y="0" width="60" height="40" patternUnits="userSpaceOnUse">' +
-      '<rect width="60" height="40" fill="#252a2a"/>' +
-      '<line x1="0" y1="20" x2="60" y2="20" stroke="#1a1f1f" stroke-width="0.8"/>' +
-      '<line x1="0" y1="0" x2="0" y2="40" stroke="#1a1f1f" stroke-width="0.8"/>' +
-      '<line x1="60" y1="0" x2="60" y2="40" stroke="#1a1f1f" stroke-width="0.8"/>' +
-      '</pattern></defs>';
-    wallFill = 'url(#cementPat)';
-  } else if (p.wallPattern === 'marble') {
-    defs = '<defs><linearGradient id="marbleGrad" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="#2a2520"/>' +
-      '<stop offset="40%" stop-color="#221e1a"/>' +
-      '<stop offset="70%" stop-color="#282320"/>' +
-      '<stop offset="100%" stop-color="#1e1a16"/>' +
-      '</linearGradient></defs>';
-    wallFill = 'url(#marbleGrad)';
-  }
-
-  var skyGrad = ''; // 야간 심플 모드 — 하늘 없음
-
-  // 건물 구조 (1층 상가)
-  // 레이아웃: W=480, H=160
-  // 하늘 배경 상단 40px
-  // 건물 본체: y=0~140
-  // 바닥: y=140~160
-
-  var skyH = 0;   // 하늘 없음 — 벽면 전체
-  var floorY = 150;
-  var wallTop = 0;
-  var wallH = floorY;
-
-  var svgContent = defs +
-    // 벽면 — 재질 패턴만
-    '<rect x="0" y="0" width="' + W + '" height="' + floorY + '" fill="' + wallFill + '"/>' +
-
-    // 상단 몰딩 라인
-    '<rect x="0" y="0" width="' + W + '" height="4" fill="rgba(0,0,0,0.4)"/>' +
-    '<rect x="0" y="4" width="' + W + '" height="1.5" fill="rgba(255,255,255,0.15)"/>' +
-
-    // 하단 몰딩 라인 (벽/바닥 경계)
-    '<rect x="0" y="' + (floorY-4) + '" width="' + W + '" height="4" fill="rgba(0,0,0,0.35)"/>' +
-
-    // 바닥 (야간 아스팔트)
-    '<rect x="0" y="' + floorY + '" width="' + W + '" height="' + (H-floorY) + '" fill="' + (p.ground||"#0d0d0d") + '"/>' +
-    // 바닥 반사 (야간 느낌)
-    '<rect x="0" y="' + floorY + '" width="' + W + '" height="' + Math.round((H-floorY)*0.4) + '" fill="rgba(255,255,255,0.03)"/>' +
-    '';
-
-  svg.innerHTML = svgContent;
-  document.getElementById('bgScene').style.background = '#0d0d0d';
-}
 
 // ============================================================
 // 견적 품목 동적 추가/삭제
@@ -1396,6 +1222,178 @@ function doCapture(el) {
   }, 100);
 }
 
+// ============================================================
+// SVG 작업파일 저장 — 1 단위 = 1mm (일러스트 등에서 실측 크기로 열림)
+// ============================================================
+function svgEsc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+// 글자는 opentype.js로 곡선(path) 변환 → 폰트 없는 PC(코렐 등)에서도 그대로 열림
+var FONT_TTF = {
+  'Black Han Sans': 'blackhansans/v24/ea8Aad44WunzF9a-dL6toA8r8nqV.ttf',
+  'Cute Font': 'cutefont/v28/Noaw6Uny2oWPbSHMrY6vmA.ttf',
+  'Do Hyeon': 'dohyeon/v21/TwMN-I8CRRU2zM86HFE3.ttf',
+  'Dokdo': 'dokdo/v23/esDf315XNuCBLxLo.ttf',
+  'Dongle': 'dongle/v16/sJoG3Ltdjt6VPkqeActrYg.ttf',
+  'East Sea Dokdo': 'eastseadokdo/v26/xfuo0Wn2V2_KanASqXSZp22m05_a.ttf',
+  'Gaegu': 'gaegu/v23/TuGSUVB6Up9NU573jvw7.ttf',
+  'Gamja Flower': 'gamjaflower/v26/6NUR8FiKJg-Pa0rM6uN40Z4kyQ.ttf',
+  'Gothic A1': 'gothica1/v18/CSR44z5ZnPydRjlCCwlC6OAKSA.ttf',
+  'Gowun Batang': 'gowunbatang/v12/ijwSs5nhRMIjYsdSgcMa3wRhXA.ttf',
+  'Gowun Dodum': 'gowundodum/v12/3Jn5SD_00GqwlBnWc1TUJF0F.ttf',
+  'Gugi': 'gugi/v21/A2BVn5dXywshVA4.ttf',
+  'Hahmlet': 'hahmlet/v21/BngXUXpCQ3nKpIo0TfPyfCdXfaeU4RitP9jo.ttf',
+  'Hi Melody': 'himelody/v19/46ktlbP8Vnz0pJcqCTbEfw.ttf',
+  'IBM Plex Sans KR': 'ibmplexsanskr/v11/vEFN2-VJISZe3O_rc3ZVYh4aTwNOym6af7Y.ttf',
+  'Jua': 'jua/v18/co3KmW9ljjAjcw.ttf',
+  'Nanum Brush Script': 'nanumbrushscript/v26/wXK2E2wfpokopxzthSqPbcR5_gVaxazyjg.ttf',
+  'Nanum Gothic': 'nanumgothic/v26/PN_oRfi-oW3hYwmKDpxS7F_LXv77zg.ttf',
+  'Nanum Gothic Coding': 'nanumgothiccoding/v27/8QIVdjzHisX_8vv59_xMxtPFW4IXROwsy6Q.ttf',
+  'Nanum Myeongjo': 'nanummyeongjo/v31/9Bty3DZF0dXLMZlywRbVRNhxy2pLVFA0.ttf',
+  'Nanum Pen Script': 'nanumpenscript/v25/daaDSSYiLGqEal3MvdA_FOL_3FkN2z4.ttf',
+  'Noto Sans KR': 'notosanskr/v40/PbyxFmXiEBPT4ITbgNA5Cgms3VYcOA-vvnIzzkM1eLQ.ttf',
+  'Poor Story': 'poorstory/v24/jizfREFUsnUct9P6cDfd4Ok.ttf',
+  'Single Day': 'singleday/v20/LYjHdGDjlEgoAcF95EI5jVo.ttf',
+  'Song Myung': 'songmyung/v23/1cX2aUDWAJH5-EIC7DIhr1E.ttf',
+  'Stylish': 'stylish/v26/m8JSjfhPYriQkk7-fo0.ttf',
+  'Sunflower': 'sunflower/v19/RWmPoKeF8fUjqIj7Vc-0-MDiqQ.ttf',
+  'Yeon Sung': 'yeonsung/v22/QldMNTpbohAGtsJvUn6xSQ.ttf'
+};
+var _fontCache = {};
+function loadOpentype() {
+  if (window.opentype) return Promise.resolve();
+  return new Promise(function(ok, fail) {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js';
+    s.onload = ok; s.onerror = function(){ fail(new Error('opentype.js 로드 실패 (인터넷 연결 확인)')); };
+    document.head.appendChild(s);
+  });
+}
+function loadSignFont(family) {
+  // shortcut: 제주 계열 등 TTF 주소가 없는 폰트는 Gothic A1로 대체, 필요하면 FONT_TTF에 주소 추가
+  var key = FONT_TTF[family] ? family : 'Gothic A1';
+  if (_fontCache[key]) return Promise.resolve(_fontCache[key]);
+  return loadOpentype().then(function(){
+    return fetch('https://fonts.gstatic.com/s/' + FONT_TTF[key]);
+  }).then(function(r){
+    if (!r.ok) throw new Error('폰트 다운로드 실패: ' + key);
+    return r.arrayBuffer();
+  }).then(function(buf){
+    _fontCache[key] = { font: opentype.parse(buf), family: key };
+    return _fontCache[key];
+  });
+}
+// path 명령들의 실제 잉크 영역
+function cmdsBBox(cmds) {
+  var b = { x1: Infinity, y1: Infinity, x2: -Infinity, y2: -Infinity };
+  cmds.forEach(function(c){
+    ['', '1', '2'].forEach(function(s){
+      var x = c['x' + s], y = c['y' + s];
+      if (x === undefined) return;
+      if (x < b.x1) b.x1 = x; if (x > b.x2) b.x2 = x;
+      if (y < b.y1) b.y1 = y; if (y > b.y2) b.y2 = y;
+    });
+  });
+  return b;
+}
+// 명령 좌표를 (x*sx+tx, y*sy+ty)로 변환해 SVG d 문자열로
+function cmdsToD(cmds, sx, sy, tx, ty) {
+  var r = function(n){ return Math.round(n * 100) / 100; };
+  var X = function(x){ return r(x * sx + tx); }, Y = function(y){ return r(y * sy + ty); };
+  return cmds.map(function(c){
+    if (c.type === 'M' || c.type === 'L') return c.type + X(c.x) + ' ' + Y(c.y);
+    if (c.type === 'Q') return 'Q' + X(c.x1) + ' ' + Y(c.y1) + ' ' + X(c.x) + ' ' + Y(c.y);
+    if (c.type === 'C') return 'C' + X(c.x1) + ' ' + Y(c.y1) + ' ' + X(c.x2) + ' ' + Y(c.y2) + ' ' + X(c.x) + ' ' + Y(c.y);
+    return 'Z';
+  }).join('');
+}
+function buildSignSVG(f) {
+  var font = f.font;
+  var W  = state.sizeW  || 500;   // 채널 가로 = 글자 1자 실측 가로
+  var H  = state.sizeH  || 400;   // 채널 세로 = 글자 1자 실측 세로
+  var FW = state.frameW || W;
+  var FH = state.frameH || 200;
+  var raw = state.bizName || '업체명';
+  var split = state.splitColorOn && raw.indexOf('|') > -1;
+  var part1 = split ? raw.split('|')[0] : raw.replace(/\|/g, '');
+  var part2 = split ? raw.split('|').slice(1).join('') : '';
+
+  // 가장 큰 글자 1자의 잉크 영역이 W×H가 되도록 배율 결정 (글자 간격은 폰트 그대로 비례)
+  var maxW = 0, maxH = 0;
+  (part1 + part2).split('').forEach(function(ch){
+    if (!ch.trim()) return;
+    var b = cmdsBBox(font.getPath(ch, 0, 0, 1000).commands);
+    if (b.x2 > b.x1) maxW = Math.max(maxW, b.x2 - b.x1);
+    if (b.y2 > b.y1) maxH = Math.max(maxH, b.y2 - b.y1);
+  });
+
+  // 미리보기에서 옮긴 위치(px)를 mm로 환산
+  var cFrame = document.getElementById('cFrame');
+  var mmX = FW / ((cFrame && cFrame.offsetWidth)  || 1);
+  var mmY = FH / ((cFrame && cFrame.offsetHeight) || 1);
+
+  var sx = W / (maxW || 1), sy = H / (maxH || 1);
+  // 1000 단위로 글자를 한 자씩 배치 (자간 mm → 폰트 단위로 환산해 매 글자 뒤에 추가)
+  var gap = (state.letterSpacing || 0) / sx, penX = 0;
+  var place = function(text){
+    var out = [];
+    text.split('').forEach(function(ch){
+      out = out.concat(font.getPath(ch, penX, 0, 1000).commands);
+      penX += font.getAdvanceWidth(ch, 1000) + gap;
+    });
+    return out;
+  };
+  var p1 = place(part1);
+  var p2 = part2 ? place(part2) : [];
+  var bb = cmdsBBox(p1.concat(p2));
+  var textW = (bb.x2 - bb.x1) * sx, textH = (bb.y2 - bb.y1) * sy;
+  var totalH = Math.max(textH, FH);
+  var cy = totalH / 2;
+  var cx = FW / 2 + (state.mainPos || 0) * mmX;
+  var ccy = cy + (state.mainPosY || 0) * mmY;
+  var tx = cx - textW / 2 - bb.x1 * sx, ty = ccy - textH / 2 - bb.y1 * sy;
+  var c1 = state.textColor, c2 = split ? state.textColor2 : state.textColor;
+
+  var subSvg = '';
+  if (state.bizSub) {
+    var ps = font.getPath(state.bizSub, 0, 0, 1000).commands;
+    var sb = cmdsBBox(ps);
+    var subH = Math.min(FH * 0.5, 11 * 0.75 * mmY); // 미리보기 비율 기준, 프레임 세로의 50% 이내
+    var ss = subH / (sb.y2 - sb.y1);
+    var subRight = FW - (8 - (state.subPos || 0)) * mmX;
+    var subCy = cy + (state.subPosY || 0) * mmY;
+    subSvg = '  <g id="sub"><path fill="' + state.subTextColor + '" d="' +
+      cmdsToD(ps, ss, ss, subRight - sb.x2 * ss, subCy - (sb.y1 + sb.y2) / 2 * ss) + '"/></g>\n';
+  }
+
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + FW + 'mm" height="' + totalH + 'mm" viewBox="0 0 ' + FW + ' ' + totalH + '">\n' +
+    '  <!-- SignCheonha Lite | 프레임 ' + FW + 'x' + FH + 'mm | 채널 1자 ' + W + 'x' + H + 'mm | 자간 ' + (state.letterSpacing || 0) + 'mm (전체 ' + Math.round(textW) + 'x' + Math.round(textH) + 'mm) | 글꼴 ' + svgEsc(f.family) + ' (곡선) -->\n' +
+    '  <g id="frame"><rect x="0" y="' + (cy - FH / 2) + '" width="' + FW + '" height="' + FH + '" fill="' + state.frameBg + '"/></g>\n' +
+    '  <g id="channel">' +
+      '<path fill="' + c1 + '" d="' + cmdsToD(p1, sx, sy, tx, ty) + '"/>' +
+      (p2.length ? '<path fill="' + c2 + '" d="' + cmdsToD(p2, sx, sy, tx, ty) + '"/>' : '') + '</g>\n' +
+    subSvg +
+    '</svg>\n';
+}
+function saveSVG(btn) {
+  var label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 폰트 불러오는 중...'; }
+  loadSignFont(state.fontFamily).then(function(f){
+    if (f.family !== state.fontFamily) alert('"' + state.fontFamily + '" 폰트는 곡선 변환을 지원하지 않아 Gothic A1로 저장합니다.');
+    var blob = new Blob([buildSignSVG(f)], { type: 'image/svg+xml;charset=utf-8' });
+    var a = document.createElement('a');
+    a.download = (displayName(state.bizName) || '시안') + '_' + (state.frameW || state.sizeW) + 'x' + state.frameH + '_SignCheonha.svg';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }).catch(function(err){
+    alert('SVG 저장 실패: ' + err.message);
+  }).then(function(){
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  });
+}
+
 // ===== 무료 체험 관리 =====
 var TRIAL_KEY = 'scl_trial_count';
 var TRIAL_MAX = 3;
@@ -1462,6 +1460,7 @@ function closeBuyModal() {
 updateStep();
 syncPreview1();
 syncCommon();
+if (document.fonts) document.fonts.ready.then(syncCommon);
 </script>
 <!-- 구매 안내 모달 -->
 <div id="buyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px">
